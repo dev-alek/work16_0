@@ -3495,6 +3495,13 @@ ON leave OF v-mark IN FRAME d-utd /* Марка */
 &ANALYZE-SUSPEND _UIB-CODE-BLOCK _CONTROL v-mark d-utd
 ON return OF v-mark IN FRAME d-utd /* Марка */
    DO:
+      if  log-manager:logfile-name ne ?
+      then do:
+         def var speed as int64 no-undo.
+         speed = etime.
+      
+         log-manager:write-message(substitute('Последовательность символов "&1" была просканирована за &2 мс',v-scan-str, speed), "ScanSpeed"). 
+      end.
       if p-mode = {&lookup} then 
       do:
          v-mark:screen-value in frame {&frame-name} = "" .
@@ -7203,17 +7210,24 @@ END PROCEDURE.
 
 &ANALYZE-SUSPEND _UIB-CODE-BLOCK _PROCEDURE proc-any-key Dialog-Frame 
 PROCEDURE proc-any-key :
-   if not v-manual
-      then
-      if v-scan-str = ""
-         then etime(yes).
-      else
-         if etime > 700
+   if v-scan-str = ""
+   then etime(yes).
+      
+      if  not v-manual and v-scan-str ne ""
+      then do: 
+         if etime > 2000
             then 
          do:
+            if  log-manager:logfile-name ne ?
+            then do:
+ def var speed as int64 no-undo.
+               speed = etime.
+               log-manager:write-message(substitute('Последовательность символов "&1" была сброшена после &2 мс',v-scan-str, speed), "ScanSpeed"). 
+            end.
             v-scan-str = "".
             etime(yes).
          end.
+     end.
    v-scan-str = v-scan-str + last-event:label.
     
 end.
