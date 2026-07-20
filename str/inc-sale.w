@@ -16,11 +16,11 @@ DEFINE NEW SHARED BUFFER X_chk-doc FOR ub.chk-doc.
 &ANALYZE-SUSPEND _UIB-CODE-BLOCK _CUSTOM _DEFINITIONS d-chk
 /*------------------------------------------------------------------------
 
-$Revision$
-$Author$
-$Date$
-$Workfile$
-$Archive$
+$Revision: aea5316774be, 0, rls $
+$Author: expertek $
+$Date: Mon Jan 27 18:27:46 2014 +0400 $
+$Workfile: inc-sale.w $
+$Archive: str/inc-sale.w $
 
 Закачка чеков в продажу
 
@@ -45,11 +45,11 @@ define input parameter p-augetres as logical no-undo .
 define input parameter p-is-tpsi-obj as logical no-undo .
 define parameter buffer ink-doc for ub.inkas.
 
-define variable vss-revision    as character no-undo init "$Revision$":u .
-define variable vss-author      as character no-undo init "$Author$":u .
-define variable vss-date        as character no-undo init "$Date$":u .
-define variable vss-workfile    as character no-undo init "$Workfile$":u .
-define variable vss-archive     as character no-undo init "$Archive$":u .
+define variable vss-revision    as character no-undo init "$Revision: aea5316774be, 0, rls $":u .
+define variable vss-author      as character no-undo init "$Author: expertek $":u .
+define variable vss-date        as character no-undo init "$Date: Mon Jan 27 18:27:46 2014 +0400 $":u .
+define variable vss-workfile    as character no-undo init "$Workfile: inc-sale.w $":u .
+define variable vss-archive     as character no-undo init "$Archive: str/inc-sale.w $":u .
 define variable vss-description as character no-undo init "Закачка чеков в продажу" .
 { cmp/vssrevis.i }
 { cmp/str-glbl.i }
@@ -465,7 +465,7 @@ DEFINE FRAME d-chk
           BGCOLOR 8 FGCOLOR 4
      f-shift-name AT ROW 14 COL 67 COLON-ALIGNED
      f-shift-num AT ROW 14 COL 84.5 COLON-ALIGNED
-     ub.chk-doc.chk-num AT ROW 15.13 COL 7 COLON-ALIGNED FORMAT "->>>>>>9"
+     ub.chk-doc.chk-num AT ROW 15.13 COL 7 COLON-ALIGNED FORMAT "->>>>>>>9"
           VIEW-AS FILL-IN
           SIZE 7.3 BY 1
           BGCOLOR 8 FGCOLOR 4
