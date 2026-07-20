@@ -140,7 +140,11 @@ method override public void CrContentToSW (insw as handle):
         for each c-chk-pay no-lock where c-chk-pay.doc-code = c-chk-doc.doc-code and c-chk-pay.chip-num = 1:
           insw:start-element ("chk-pay") .
           insw:write-data-element (  "pay-code":U,       string(c-chk-pay.pay-code)   ).
+            find first chk-pay-attr no-lock  where chk-pay-attr.doc-code = c-chk-pay.doc-code and chk-pay-attr.attr-code = "QRPay" no-error.
+            if available chk-pay-attr then insw:write-data-element ("qrpay", chk-pay-attr.attr-value ).
+
           insw:end-element ("chk-pay") .
+
         end.
       insw:end-element ("chk-pays") .
     end.
