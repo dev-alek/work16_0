@@ -5459,6 +5459,7 @@ PROCEDURE save_mark :
    define variable v-marking as character no-undo .
    define buffer buf_parts                   for ub.parts .
    define buffer gray_marking                for ub.marking .
+   define buffer bf_marking                  for ub.marking .
    define buffer gray_unit-marking           for ub.marking .
    define buffer gray_utd-marking-lines      for ub.utd-marking-lines .
    define buffer gray_unit_utd-marking-lines for ub.utd-marking-lines .
@@ -5500,6 +5501,18 @@ PROCEDURE save_mark :
    end.
    mMRCCode  = no.
    v-marking = GetCodeIdent(v-mark) .
+   
+  /* BTS-2596 Доп. проверка при обрезании КМ, что найденная марка не LEVEL2, иначе код берем целиком */
+  if v-mark <> v-marking then
+  do: 
+    find first bf_marking exclusive-lock where bf_marking.mark begins v-marking no-error .
+    if avail bf_marking and 
+       bf_marking.unit-ext = "LEVEL2" then
+    do:
+      v-marking = v-mark.
+    end.
+  end.
+   
 /*   mMRCCode = no.*/
    if v-marking = "" or v-marking = ? then 
    do:

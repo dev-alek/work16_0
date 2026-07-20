@@ -2536,6 +2536,15 @@ PROCEDURE scan-mark :
         else /*не серая зона*/
         do:  
             find first X_marking exclusive-lock where X_marking.mark begins v-marking no-error .
+            if v-mark <> v-marking and 
+               avail(X_marking) and 
+               X_marking.unit-ext = "LEVEL2" then
+            do:
+            /* BTS-2596 Доп. проверка при обрезании КМ, если найденная марка LEVEL2 */
+              v-marking = v-mark.
+              find first X_marking exclusive-lock where X_marking.mark begins v-marking no-error .
+            end.
+            
             if available (X_marking) then
             do:
                 run checkEMRC(v-mark, output vFlag).
