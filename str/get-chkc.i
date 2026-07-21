@@ -141,19 +141,22 @@ DEFINE VARIABLE v-full-path               as character               no-undo .
 DEFINE VARIABLE v-file-name               as character               no-undo .
 DEFINE VARIABLE v-file-name-no-ext        as character               no-undo .
 DEFINE VARIABLE v-file-name-ext           as character               no-undo .
+DEFINE VARIABLE v-error-message           as longchar                no-undo .
 define buffer buf_shift-cash for ub.shift-cash .
 
 &if "{2}" <> "update" &then
 &glob error-in-file-format                                                   ~
+  if file_ begins "<?xml" then                                               ~
+    v-error-message = "!!!Неверный формат спула файла: " +  substring(error-status:get-message(1),1,300). ~
+  else                                                                       ~
+    v-error-message = "!!!Неверный формат спула файла " + substring(file_, 1, 150) + ~
+      ": строка " + string(var-file-line-num) + ": " + substring(error-status:get-message(1),1,300). ~
+  if v-error-message = ? then v-error-message = "!!!Неверный формат спула файла ". ~
   run write-log-and-file in p-log-handle (                                   ~
         input 1                                                              ~
       , input log-file-name                                                  ~
       , input 1                                                              ~
-      , input substitute( "!!!Неверный формат спула файла &1: строка &2: &3" ~
-                          , file_                                            ~
-                          , var-file-line-num                                ~
-                          , error-status:get-message(1)                      ~
-                        )                                                    ~
+      , input v-error-message                                                ~
                                       ).                                     ~
        assign                                                                ~
        p-view-log = yes                                                      ~

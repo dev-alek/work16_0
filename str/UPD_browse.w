@@ -3495,6 +3495,13 @@ ON leave OF v-mark IN FRAME d-utd /* Марка */
 &ANALYZE-SUSPEND _UIB-CODE-BLOCK _CONTROL v-mark d-utd
 ON return OF v-mark IN FRAME d-utd /* Марка */
    DO:
+      if  log-manager:logfile-name ne ?
+      then do:
+         def var speed as int64 no-undo.
+         speed = etime.
+      
+         log-manager:write-message(substitute('Последовательность символов "&1" была просканирована за &2 мс',v-scan-str, speed), "ScanSpeed"). 
+      end.
       if p-mode = {&lookup} then 
       do:
          v-mark:screen-value in frame {&frame-name} = "" .
@@ -5459,6 +5466,7 @@ PROCEDURE save_mark :
    define variable v-marking as character no-undo .
    define buffer buf_parts                   for ub.parts .
    define buffer gray_marking                for ub.marking .
+   define buffer bf_marking                  for ub.marking .
    define buffer gray_unit-marking           for ub.marking .
    define buffer gray_utd-marking-lines      for ub.utd-marking-lines .
    define buffer gray_unit_utd-marking-lines for ub.utd-marking-lines .
@@ -5500,6 +5508,18 @@ PROCEDURE save_mark :
    end.
    mMRCCode  = no.
    v-marking = GetCodeIdent(v-mark) .
+   
+  /* BTS-2596 Доп. проверка при обрезании КМ, что найденная марка не LEVEL2, иначе код берем целиком */
+  if v-mark <> v-marking then
+  do: 
+    find first bf_marking exclusive-lock where bf_marking.mark begins v-marking no-error .
+    if avail bf_marking and 
+       bf_marking.unit-ext = "LEVEL2" then
+    do:
+      v-marking = v-mark.
+    end.
+  end.
+   
 /*   mMRCCode = no.*/
    if v-marking = "" or v-marking = ? then 
    do:
@@ -7190,17 +7210,24 @@ END PROCEDURE.
 
 &ANALYZE-SUSPEND _UIB-CODE-BLOCK _PROCEDURE proc-any-key Dialog-Frame 
 PROCEDURE proc-any-key :
-   if not v-manual
-      then
-      if v-scan-str = ""
-         then etime(yes).
-      else
-         if etime > 700
+   if v-scan-str = ""
+   then etime(yes).
+      
+      if  not v-manual and v-scan-str ne ""
+      then do: 
+         if etime > 2000
             then 
          do:
+            if  log-manager:logfile-name ne ?
+            then do:
+ def var speed as int64 no-undo.
+               speed = etime.
+               log-manager:write-message(substitute('Последовательность символов "&1" была сброшена после &2 мс',v-scan-str, speed), "ScanSpeed"). 
+            end.
             v-scan-str = "".
             etime(yes).
          end.
+     end.
    v-scan-str = v-scan-str + last-event:label.
     
 end.

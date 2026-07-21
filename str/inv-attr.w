@@ -374,6 +374,7 @@ ON CHOOSE OF b-chg IN FRAME Dialog-Frame /* Изменить */
     define variable p-start-m     as integer   no-undo.
     define variable p-end-h       as integer   no-undo.
     define variable p-end-m       as integer   no-undo.
+
     if available tt-inv-attr then 
     do:
       find first tt-upd-attr no-lock where tt-upd-attr.code = tt-inv-attr.attr-code no-error .
@@ -381,6 +382,7 @@ ON CHOOSE OF b-chg IN FRAME Dialog-Frame /* Изменить */
       do:
         if tt-inv-attr.second-code = "" then 
         do:
+
           run gbl/d-prompt.w (
             'title=':u + 'Изменение атрибутов инвентаризации' + '\':u
             + 'text1=':u + tt-upd-attr.label-attr + '\':u
@@ -404,6 +406,23 @@ ON CHOOSE OF b-chg IN FRAME Dialog-Frame /* Изменить */
           if return-value = 'false':u then 
           do:
             return no-apply.
+          end.
+/*  Проверка года */
+/*  message "*" tt-upd-attr.code {&trdcattr-prikaz-date} {&trdcattr-inv-date} view-as alert-box.*/
+          if tt-inv-attr.attr-code = {&trdcattr-prikaz-date} or tt-inv-attr.attr-code = {&trdcattr-inv-date}      
+          then do:
+              define variable ddate as date no-undo.
+              if tt-inv-attr.attr-value <> "" then do:
+                  ddate = date(tt-inv-attr.attr-value) no-error.
+                  if error-status:error then do:
+                      message "Некорректный формат даты." view-as alert-box error.
+                      return no-apply.
+                  end.
+                  if year(ddate) < 2000 or year(ddate) > 2100 then do:
+                      message "Год должен быть от 2000 до 2100. " view-as alert-box error.
+                      return no-apply.
+                  end.
+              end.
           end.
 
           { str/tdatinv-wrt.i
@@ -454,6 +473,14 @@ ON CHOOSE OF b-chg IN FRAME Dialog-Frame /* Изменить */
             message "Ошибка при сохранении атрибута." view-as alert-box.
             undo, return no-apply.
           end.
+
+/* --- Проверка года для основного атрибута (только если это дата) --- */
+
+
+
+
+/* --- Конец проверки --- */
+
                   { str/tdatinv-wrt.i
          pardoc-code
          tt-inv-attr.attr-code
