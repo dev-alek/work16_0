@@ -24,7 +24,7 @@
             <parent>Versions0</parent>
             <code>MarkType</code>
             <CodeName>Типы маркировки</CodeName>
-            <CodeValue>08.05.2026 10:47</CodeValue>
+            <CodeValue>17.07.2026 14:28</CodeValue>
             <export_>yes</export_>
             <status_>0</status_>
             <nwsgbd>yes</nwsgbd>
@@ -57,7 +57,7 @@
             <CodeName>Не использовать</CodeName>
             <misc1>13</misc1>
             <misc2>no</misc2>
-            <misc3>01.07.2020</misc3>
+            <misc3>01.10.2020</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -148,7 +148,7 @@
             <CodeName>Упакованная вода</CodeName>
             <misc1>13</misc1>
             <misc2>yes</misc2>
-            <misc3>01/03/2027</misc3>
+            <misc3>01.10.2026</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -173,8 +173,8 @@
             <CodeValue>milk-40</CodeValue>
             <CodeName>Молочная продукция меньше 40</CodeName>
             <misc1>6</misc1>
-            <misc2>yes</misc2>
-            <misc3>01/12/2024</misc3>
+            <misc2>no</misc2>
+            <misc3>01.12.2024</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -200,7 +200,7 @@
             <CodeName>БАД</CodeName>
             <misc1>13</misc1>
             <misc2>yes</misc2>
-            <misc3>01/10/2026</misc3>
+            <misc3>01.09.2026</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -239,7 +239,7 @@
             <CodeName>БАД d2L7</CodeName>
             <misc1>13</misc1>
             <misc2>yes</misc2>
-            <misc3>01/10/2026</misc3>
+            <misc3>01.09.2026</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -304,7 +304,7 @@
             <CodeName>Икра осетровых и лососевых</CodeName>
             <misc1>6</misc1>
             <misc2>yes</misc2>
-            <misc3>01.05.2025</misc3>
+            <misc3>01.04.2025</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -317,7 +317,7 @@
             <CodeName>Медицинские изделия</CodeName>
             <misc1>13</misc1>
             <misc2>yes</misc2>
-            <misc3>01.09.2025</misc3>
+            <misc3>01.03.2025</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -330,7 +330,7 @@
             <CodeName>Корма для животных</CodeName>
             <misc1>6</misc1>
             <misc2>yes</misc2>
-            <misc3>01.03.2027</misc3>
+            <misc3>01.12.2026</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -343,7 +343,7 @@
             <CodeName>Растительные масла</CodeName>
             <misc1>13</misc1>
             <misc2>yes</misc2>
-            <misc3>01.02.2027</misc3>
+            <misc3>01.12.2026</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -356,7 +356,7 @@
             <CodeName>Консервы</CodeName>
             <misc1>6</misc1>
             <misc2>yes</misc2>
-            <misc3>01.03.2029</misc3>
+            <misc3>01.03.2028</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -408,7 +408,7 @@
             <CodeName>Бакалея</CodeName>
             <misc1>13</misc1>
             <misc2>yes</misc2>
-            <misc3>01.07.2026</misc3>
+            <misc3>01.07.2027</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -421,7 +421,7 @@
             <CodeName>Кондитерские изделия</CodeName>
             <misc1>13</misc1>
             <misc2>no</misc2>
-            <misc3>01.12.2026</misc3>
+            <misc3>01.07.2028</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -434,7 +434,7 @@
             <CodeName>Кондитерские изделия (сокращенный КМ)</CodeName>
             <misc1>6</misc1>
             <misc2>no</misc2>
-            <misc3>01.12.2026</misc3>
+            <misc3>01.07.2028</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -473,7 +473,7 @@
             <CodeName>Растворимые напитки</CodeName>
             <misc1>13</misc1>
             <misc2>yes</misc2>
-            <misc3>01.12.2026</misc3>
+            <misc3>01.02.2027</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -512,7 +512,7 @@
             <CodeName>Прочие безалкогольные напитки</CodeName>
             <misc1>13</misc1>
             <misc2>yes</misc2>
-            <misc3>01.09.2026</misc3>
+            <misc3>01.10.2026</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
@@ -551,7 +551,33 @@
             <CodeName>Бритвы и лезвия</CodeName>
             <misc1>6</misc1>
             <misc2>yes</misc2>
+            <misc3>01.02.2027</misc3>
+            <misc4>0</misc4>
+            <export_>yes</export_>
+            <status_>0</status_>
+            <nwsgbd>yes</nwsgbd>
+        </record-Code>
+        <record-Code record-delete="no">
+            <parent>MarkType</parent>
+            <code>41</code>
+            <CodeValue>radio</CodeValue>
+            <CodeName>Радиоэлектронная продукция</CodeName>
+            <misc1>20</misc1>
+            <misc2>yes</misc2>
             <misc3>01.12.2026</misc3>
+            <misc4>0</misc4>
+            <export_>yes</export_>
+            <status_>0</status_>
+            <nwsgbd>yes</nwsgbd>
+        </record-Code>
+        <record-Code record-delete="no">
+            <parent>MarkType</parent>
+            <code>42</code>
+            <CodeValue>vape</CodeValue>
+            <CodeName>Электронные сигареты</CodeName>
+            <misc1>13</misc1>
+            <misc2>yes</misc2>
+            <misc3>01.12.2027</misc3>
             <misc4>0</misc4>
             <export_>yes</export_>
             <status_>0</status_>
