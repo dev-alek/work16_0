@@ -419,7 +419,7 @@ DEFINE FRAME d-out-prt
      b-place AT ROW 1 COL 31 WIDGET-ID 2
      b-addinf AT ROW 1 COL 41
      b-rvs-bf AT ROW 1 COL 51 WIDGET-ID 6
-     c-reason AT ROW 1 COL 51.25 COLON-ALIGNED WIDGET-ID 12
+     c-reason AT ROW 1 COL 51.25  WIDGET-ID 12
      b-rvs-af AT ROW 1 COL 61 WIDGET-ID 4
      b-history AT ROW 1 COL 78.5
      b-help AT ROW 1 COL 88.5
@@ -5198,12 +5198,17 @@ else do:
    hide r-price in frame {&FRAME-NAME}.
 end.
 
-if t-doc.ext-doc-type = {&TDEDT_Spi_Vnesh} then do:
+if t-doc.ext-doc-type = {&TDEDT_Spi_Vnesh}
+then do:
   if prt-mode <> {&lookup} then enable c-reason with frame {&frame-name} .
   else disable c-reason with frame {&frame-name} .
+  if is-petrolium
+  then do :
+    c-reason:width-chars = c-reason:width-chars - 9 .
+  end .
 end.
 else do:
-  c-reason:hidden in frame {&frame-name} .
+  c-reason:hidden in frame {&frame-name} = yes .
 end.
 g-image:SENSITIVE = g-image:VISIBLE.
 if prt-mode <> {&lookup} and ub.gds-dtl.price-corr = 0 then do :

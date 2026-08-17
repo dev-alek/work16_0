@@ -2350,6 +2350,15 @@ DO ON ERROR   UNDO MAIN-BLOCK, LEAVE MAIN-BLOCK
     .
   end.
   else do:
+    if p-pl-code = 0
+    and buf_trn-doc.ext-doc-type = {&TDEDT_Pri_Perem}
+    then do :
+      enable
+        loc-t-doc-pl.pl-code
+        b-place
+      with frame {&frame-name}.
+      apply "choose" to b-place in frame {&frame-name} .
+    end .
     if p-mode = {&autoupdate} then do:
       assign
         v-msg-on = true
@@ -2384,7 +2393,9 @@ DO ON ERROR   UNDO MAIN-BLOCK, LEAVE MAIN-BLOCK
           loc-t-doc-pl.pl-code
           b-place
           with frame {&frame-name}.
-        if loc-t-doc-pl.pl-code = ? then do:
+        if loc-t-doc-pl.pl-code = ?
+        or loc-t-doc-pl.pl-code <= 0
+        then do:
           apply "choose" to b-place in frame {&frame-name} .
         end.
       end.
