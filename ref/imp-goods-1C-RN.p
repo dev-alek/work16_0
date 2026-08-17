@@ -411,6 +411,11 @@ end.
                                 , replace(return-value,{&delim-par}," ") ).
       undo, return error v-err-mess .
   end.
+  find first ub.goods no-lock where ub.goods.gds-code = v-gds-code no-error.
+  if available ub.goods then do:  
+    run upd-gds-list in mImp2CdH ( buffer ub.goods).
+  end.
+  
   if v-nbc = 0 or v-nbc = ? then v-nbc = v-gds-code .
   if p-GdsObj:fuel-type eq ? or p-GdsObj:fuel-type =  0
   then v-fuel-type = ? .
