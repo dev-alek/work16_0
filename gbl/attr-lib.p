@@ -15041,7 +15041,7 @@ procedure gds-attr_check-can-set-dt-seasons :
     ,input "fuel-type"
     ,output v-value
     ,output v-type) .
-  p-can-set = v-value = "diesel".
+  p-can-set = (v-value = "diesel" or v-value = "petrol") . /* BTS-2664 добавлена возможность ставить сезоны на бензин (petrol) */
 
 end procedure.
 
