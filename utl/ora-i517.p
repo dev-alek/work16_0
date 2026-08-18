@@ -62,7 +62,7 @@ define variable vss-description as character no-undo init "Импорт накладных из в
 { str/in-vatp.i def  }
 { cmp/trg-def.i }
 { str/trdcalib.i }
-
+{ str/placelib.i }
 
 
 define temp-table tt2-doc-line      no-undo like lib-trn_ret-line.
@@ -70,6 +70,11 @@ define temp-table tt2-doc-line-attr no-undo like lib-trn_ret-line-attr.
 define temp-table anlz-bc no-undo
 field b-c as integer
 index pi b-c.
+
+define temp-table tt-place no-undo
+  field pl-code as integer
+  index pi pl-code
+.
 
 define variable v-end-message as character no-undo .
 
@@ -141,6 +146,9 @@ define variable is-egais as logical no-undo .
 define variable is-unit-error   as logical no-undo .
 define variable v-internal      as logical no-undo .
 
+define variable v-pl-code as integer no-undo .
+define variable varvalue as character no-undo .
+define variable v-ok as logical no-undo .
 
 MAIN-BLOCK:
 DO ON ERROR   UNDO MAIN-BLOCK, LEAVE MAIN-BLOCK
@@ -861,14 +869,54 @@ assign
         
   end. /*temp_doc-line*/
   def var jj as int no-undo.
+
   for each tt2-doc-line :
     jj = 0.
     for each temp_doc-line no-lock where temp_doc-line.artic = tt2-doc-line.artic
               and temp_doc-line.prod-code = tt2-doc-line.prod-code
               and temp_doc-line.prod-type = tt2-doc-line.prod-type:
       jj = jj + 1.
-      find first ub.pl-gds where ub.pl-gds.obj-type = new_trn-doc.obj-type
-        and ub.pl-gds.obj-code = new_trn-doc.obj-code and ub.pl-gds.gds-code = temp_doc-line.gds-code no-error.
+      empty temp-table tt-place .
+      
+      for each ub.pl-gds no-lock where ub.pl-gds.obj-type = new_trn-doc.obj-type
+                                   and ub.pl-gds.obj-code = new_trn-doc.obj-code
+                                   and ub.pl-gds.gds-code = temp_doc-line.gds-code,
+      first ub.place no-lock where ub.place.obj-type = ub.pl-gds.obj-type
+                               and ub.place.obj-code = ub.pl-gds.obj-code
+                               and ub.place.pl-code  = ub.pl-gds.pl-code
+      :
+        run placelib_get-attr  ( input {&place-com-vessel}
+              ,input ub.place.obj-code
+              ,input ub.place.obj-type
+              ,input ub.place.pl-code
+              ,output varvalue
+              ,output v-ok      ) no-error.
+        if logical(varvalue)
+        then do :
+          run placelib_get-attr  ( input {&place-is-main}
+                ,input ub.place.obj-code
+                ,input ub.place.obj-type
+                ,input ub.place.pl-code
+                ,output varvalue
+                ,output v-ok      ) no-error.
+          if logical(varvalue)
+          then do :
+            create tt-place .
+            assign tt-place.pl-code = ub.place.pl-code .
+          end .
+        end .
+        else do :
+          create tt-place .
+          assign tt-place.pl-code = ub.place.pl-code .
+        end .
+      end .
+      
+      v-pl-code = 0 .
+      for each tt-place :
+        if v-pl-code = 0
+        then v-pl-code = tt-place.pl-code .
+        else v-pl-code = 0 .
+      end .
       
       create tt-parts.
       buffer-copy tt2-doc-line except tt2-doc-line.status_ to tt-parts .
@@ -899,7 +947,7 @@ assign
           tt-parts.rsrv-free      = ?
           tt-parts.doc-type       = new_trn-doc.doc-type
           tt-parts.cli-qnty       = temp_doc-line.cli-qnty
-          tt-parts.pl-code        = ?
+          tt-parts.pl-code        = 0
           tt-parts.VAT-type       = temp_trn-doc.vat-type
           tt-parts.exch-code      = 0
           tt-parts.cli-base-rate  = 1 when not is-egais
@@ -918,7 +966,7 @@ assign
           tt-parts.other-rubl     = 0
           tt-parts.purch-code     = new_trn-doc.purch-code
           tt-parts.contract-code  = new_trn-doc.contract-code
-          tt-parts.pl-code = ub.pl-gds.pl-code
+          tt-parts.pl-code = v-pl-code
           no-error.
           if error-status:error then do :
               v-end-message = substitute(" Ошибка &1 &2 " , error-status :get-message(1)  , return-value) .

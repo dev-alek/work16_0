@@ -175,6 +175,24 @@ end.
 
 end procedure. /* fill-gds-list */
 
+procedure upd-gds-list :
+define parameter buffer buf_goods for ub.goods.
+
+do
+on error undo, return error
+:
+  find first gds-list exclusive-lock where gds-list.gds-code = buf_goods.gds-code no-error.
+  if avail gds-list then
+  do:
+    delete gds-list.
+    create gds-list.
+    buffer-copy buf_goods to gds-list.
+    release gds-list.
+  end.
+end.
+
+end procedure. /* upd-gds-list */
+
 
 procedure fill-dc-list :
 define parameter buffer buf_dis-card for ub.dis-card .
