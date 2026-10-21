@@ -1084,7 +1084,7 @@ on error undo, return error return-value
       buf_goods.wt-cart       = par-wt-cart
       buf_goods.PS            = par-PS
       buf_goods.PS = REPLACE(buf_goods.PS, {&new-line}, " ")
-      buf_goods.grp-name      = ""
+/*      buf_goods.grp-name      = "" */
       buf_goods.cost-calc = {&FIFO}
       buf_goods.negative-rest = par-NegRest
       buf_goods.label-name = if par-label-name = ""
@@ -1342,7 +1342,7 @@ on error undo, return error return-value
       buf_goods.wt-cart = par-wt-cart
       buf_goods.PS      = par-PS
       buf_goods.PS = REPLACE(buf_goods.PS, {&new-line}, " ")
-      buf_goods.grp-name = ""
+/*       buf_goods.grp-name = ""  */
       buf_goods.negative-rest = par-NegRest
       buf_goods.min-rate = if is-twounit
                             then par-min-rate

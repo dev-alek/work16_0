@@ -500,7 +500,6 @@ DEFINE FRAME d-mark
     SIDE-LABELS NO-UNDERLINE THREE-D  SCROLLABLE 
     TITLE "Проверка кодов маркировки":L.
 
-
 /* *********************** Procedure Settings ************************ */
 
 &ANALYZE-SUSPEND _PROCEDURE-SETTINGS
@@ -2285,7 +2284,9 @@ PROCEDURE scan-mark :
     define variable v-gds-code  as integer   no-undo .
     define VARIABLE vRecKeyLine as character no-undo .
     define VARIABLE vMsg        as character no-undo .
-    define variable vFlag       as log       no-undo.
+    define variable vFlag       as logical   no-undo .
+    define variable v-ok        as logical   no-undo .
+    
     define buffer gray_marking                for ub.marking .
     define buffer gray_unit-marking           for ub.marking .
     define buffer gray_utd-marking-lines      for ub.utd-marking-lines .
@@ -2310,20 +2311,18 @@ PROCEDURE scan-mark :
     f-text = "" .
     f-text:screen-value = "" .
     /*    if v-marking = "" or v-marking = ? then RETurn no-apply .*/
-    ASSIGN 
-        v_list = 'Ё,Й,Ц,У,К,Е,Н,Г,Ш,Щ,З,Х,Ъ,Ф,Ы,В,А,П,Р,О,Л,Д,Ж,Э,Я,Ч,С,М,И,Т,Ь,Б,Ю':U .
 
-    /*проверка на русские буквы*/
-    do ii = 1 to length (v-mark):
-        if LOOKUP( SUBSTRING( v-mark, ii, 1 ), v_list )  > 1 then
-        do:
-            message "Не корректно считана акцизная марка, перед считыванием переключите клавиатуру на английскую раскладку."
-                view-as alert-box.
-            v-mark:screen-value = "" .
-            v-mark = "" . 
-            return .  
-        end.
+    run utl/markBadSymbol.p (input v-mark,
+                             output v-ok) .
+    if not v-ok
+    then do:
+      message "Марка считана некорректно, присутствуют недопустимые символы, необходимо проверить настройки сканера или переключить раскладку."
+          view-as alert-box.
+      v-mark:screen-value = "" .
+      v-mark = "" . 
+      return .   
     end.
+    
     v-marking = GetCodeIdent(v-mark) .
     if v-marking = "" or v-marking = ? then 
     do:
@@ -2997,7 +2996,7 @@ PROCEDURE scan-bar-code :
     do ii = 1 to length (v-mark):
         if LOOKUP( SUBSTRING( v-mark, ii, 1 ), v_list )  > 1 then
         do:
-            message "Не корректно считан штрих-код, перед считыванием переключите клавиатуру на английскую раскладку."
+            message "Штрих-код считан некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку."
                 view-as alert-box.
             v-mark:screen-value = "" .
             v-mark = "" . 

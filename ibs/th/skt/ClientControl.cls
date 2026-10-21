@@ -37,15 +37,12 @@ class ibs.th.skt.ClientControl:
     Purpose:
     Notes:
    ------------------------------------------------------------------------------*/
-   define variable HTTPOK as longchar no-undo.
+   
        
    constructor public ClientControl (ilog as handle  ):
       super ().
       hLog = iLog.
       logWrite = new LogWrite().
-      HTTPOK = substitute("HTTP/1.1 200 OK&1Server: 4GL&1Content-Type: &3&5&6&1Content-Length: &4&2",
-                         chr(13) + chr(10),
-                         chr(13) + chr(10) + chr(13) + chr(10) , "&1","&2","&3","&4").
    end constructor.
 
 
@@ -54,7 +51,8 @@ class ibs.th.skt.ClientControl:
     if not available (ttCommands) then 
     do:
       logWrite:LogStr = "Для данного клиента не создана комманда.".
-      return true.
+      resp:setBadRequest400().
+      return writeSock(req:HndlSocket,resp).
     end.
     do transaction:
        cast(ttCommands.objCommand, ibs.th.skt.Commands.ICommand):Execute_(req, resp)no-error.
@@ -91,7 +89,8 @@ class ibs.th.skt.ClientControl:
     if not available (ttCommands) then 
     do:
       logWrite:LogStr = "Для данного клиента не создана комманда.".
-      return true .
+      resp:setBadRequest400().
+      return writeSock(req:HndlSocket,resp) .
     end.
     do transaction:
        cast(ttCommands.objCommand, ibs.th.skt.Commands.TSDCommand):Execute_(req, resp, lpar) no-error.
@@ -227,16 +226,10 @@ class ibs.th.skt.ClientControl:
   method private logical writeSock (hndlsocket as handle, resp as ibs.th.skt.Commands.IResponse ):
     define variable glog     as logical  no-undo.
     
-    define variable v-cont-length as integer no-undo.
-    define variable VOK as longchar no-undo.
     define variable VrespOK as memptr no-undo.
-    VOK = substitute (HTTPOK,resp:Content-Type,
-                     string(resp:ContentLength),
-                     if resp:content-disposition ne "" then chr(13) + chr(10) + "content-disposition:" + resp:content-disposition else "",
-                     if resp:Content-MD5 ne "" then chr(13) + chr(10) + "Content-MD5: " + resp:Content-MD5 else ""
-).
+    
     copy-lob
-      from object VOK
+      from object resp:httpHead
       to object VrespOK
       convert target codepage "UTF-8".
     if not hndlSocket:connected()
@@ -256,32 +249,34 @@ class ibs.th.skt.ClientControl:
     
     
     logWrite:WriteDebugLog("Заголовок отправлен:").
-    logWrite:WriteDebugLog(VOK).
+    logWrite:WriteDebugLog(resp:httpHead).
     if not hndlSocket:connected()
     then do:
        LogWrite:WriteFileToLog("Клиент отключился.").
        return false.
     end.
-    logWrite:WriteDebugLog("Отправляем тело.").
-    glog = writeSock(hndlsocket,resp:Content).
-    if    not glog
-       or hndlsocket:bytes-written ne get-size(resp:Content)
+    if get-size(resp:Content) ne 0
     then do:
-       LogWrite:LogStr = LogWrite:LogStr + " " + "Ошибка при отправке сообщения удаленному клиенту.".
-       return false.
-    end.
-    if    resp:ContentLongChar ne ""
-    then do:
-       logWrite:WriteDebugLog("Тело:").
+       logWrite:WriteDebugLog("Отправляем тело.").
+       glog = writeSock(hndlsocket,resp:Content).
+       if    not glog
+          or hndlsocket:bytes-written ne get-size(resp:Content)
+       then do:
+          LogWrite:LogStr = LogWrite:LogStr + " " + "Ошибка при отправке сообщения удаленному клиенту.".
+          return false.
+       end.
+       if    resp:ContentLongChar ne ""
+       then do:
+          logWrite:WriteDebugLog("Тело:").
 /*       run gbl\inidebug.p.                         */
 /*       define variable vlogStr as longchar no-undo.*/
 /*       copy-lob                                    */
 /*         from object resp:Content                  */
 /*         to object vlogStr.                        */
-       logWrite:WriteDebugLog(resp:ContentLongChar).
+          logWrite:WriteDebugLog(resp:ContentLongChar).
+       end.
+       logWrite:WriteDebugLog("Тело отправлено.").
     end.
-    logWrite:WriteDebugLog("Тело отправлено.").
-    
     return true.
       
   end method.

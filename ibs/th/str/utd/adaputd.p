@@ -404,7 +404,7 @@ do:
             end .
             else do :
               vGtinList = vGtinList + vGtin + "," .
-              vGtinDocQntyList = vGtinDocQntyList + string(if temp_doc-line.fact-qnty = 0 then temp_doc-line.doc-qnty else vGtinQnty) + "," .
+              vGtinDocQntyList = vGtinDocQntyList + string(/*if temp_doc-line.fact-qnty = 0 then temp_doc-line.doc-qnty else*/ vGtinQnty) + "," .
               vGtinFactQntyList = vGtinFactQntyList + string(if temp_doc-line.fact-qnty = 0 then 0 else vGtinQnty) + "," .
             end .
             if integer(entry(lookup(vGtin, vGtinList), vGtinDocQntyList)) > temp_doc-line.doc-qnty

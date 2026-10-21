@@ -81,7 +81,7 @@ define variable vss-description as character no-undo init "Ёкспорт документов по
 { gbl/thbjattr.i }
 { cmp/str-glbl.i }
 { ref/extclass.i }
-{ adm/auto-def.i    }
+{ adm/auto-def.i new}
 
 &scoped-define version-string "15.0 " + replace( vss-revision + vss-date, "$", " " )
 

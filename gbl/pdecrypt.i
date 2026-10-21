@@ -27,7 +27,7 @@ initial "@(#)$Workfile$ $Revision$".
 &glob defproc_pdecrypt yes 
 
 procedure pdecrypt :
-  &if "{1}" eq "defproc_log"
+  &if "{1}" eq "defproc_long"
   &then
      define input  parameter ip-value-to-dec as longchar no-undo.
      define output parameter op-char-value   as longchar no-undo.
@@ -38,18 +38,27 @@ procedure pdecrypt :
   
   
   define variable decrypt-value          as raw       no-undo.
+  define variable raw-decoded            as raw       no-undo.
   define variable long-char-value        as longchar  no-undo.
   do
   on error undo, return error return-value
   :
-
-   assign
+    
+    assign
       long-char-value = ip-value-to-dec
-      op-char-value   = get-string(decrypt(base64-decode(long-char-value)),1)
+      raw-decoded = base64-decode(long-char-value)
+      decrypt-value = decrypt(raw-decoded)
+      op-char-value = get-string(decrypt-value, 1)
+    no-error .
+    if error-status:error then op-char-value = ? .
+   
+    assign
       long-char-value = ""
-   no-error.
-   if error-status:error then op-char-value = ? .
-   end.
+      raw-decoded     = ?
+      decrypt-value   = ?
+    no-error.
+   
+  end.
 end procedure. /* pdecrypt */
 &else
 &if defined( defproc_pdecrypt) ne 0

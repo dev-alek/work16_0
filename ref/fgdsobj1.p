@@ -197,19 +197,23 @@ then do:
     undo, return error (if p-silent then var-entry else v-mes).
   end.
 end.
+
 if p-is-menu and p-is-semi-finished then do:
   assign
   var-entry = "is-semi-finished"
   v-mes = "Товар не может одновременно является блюдом меню и полуфабрикатом"
   .
   run do-message in this-procedure (var-entry, input-output v-mes).
-  undo, return error (if p-silent then var-entry else v-mes).
+/*  undo, return error (if p-silent then var-entry else v-mes). */
+  undo, return error v-mes.
 end.
+
 if p-is-semi-finished and p-is-modificator then do:
   assign
   var-entry = "is-menu"
   v-mes = "Товар не может одновременно является полуфабрикатом и модификатором"
   .
+  p-silent = yes.
   run do-message in this-procedure (var-entry, input-output v-mes).
   undo, return error (if p-silent then var-entry else v-mes).
 end.

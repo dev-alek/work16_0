@@ -273,7 +273,7 @@ class ibs.th.skt.SktServer:
     then do:
       client_ = entry(1,req:HeadHTTP:queryAdr,"/").
       if     not clientControl:availClient(client_)
-         and num-entries (req:HeadHTTP:queryAdr,".") eq 2
+         and num-entries (req:HeadHTTP:queryAdr,".") ge 2
       then
          client_= "FileSend".
       return client_.

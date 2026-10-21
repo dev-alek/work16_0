@@ -129,7 +129,7 @@ class ibs.th.bge.execlimpexp inherits objth:
             if vhField:name ne {&FieldCount}
             then
                put stream OutStr-html unformatted
-                  '<td text_wrap="true">' vhField:buffer-value '</td>' skip.
+                  '<td text_wrap="true"  style="vertical-align: top;">' vhField:buffer-value '</td>' skip.
          end.
          put stream OutStr-html unformatted
             '</tr>' skip.

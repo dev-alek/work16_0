@@ -1235,6 +1235,36 @@ ON choose OF b-exit IN FRAME d-utd /* Выход  */
 ON choose OF b-save IN FRAME d-utd /* Ввод  */
    DO:
       define variable v-ok as logical no-undo .
+      define variable v-empty as logical no-undo .
+    if p-mode <> {&lookup} and available(buf_utd) then
+    do:
+        if c-type = objSrv:Env:Utd:EDocType:AKT:KeyIntDB then
+        do:
+            /* акт пустой */
+            find first buf_utd-lines no-lock
+                where buf_utd-lines.db-num = buf_utd.db-num
+                  and buf_utd-lines.doc-id = buf_utd.doc-id no-error.
+            v-empty = not available(buf_utd-lines).
+        end.
+        else if c-type = objSrv:Env:Utd:EDocType:Introduce:KeyIntDB then
+        do:
+            /* нет марок */
+            find first buf_utd-marking-lines no-lock
+                where buf_utd-marking-lines.db-num = buf_utd.db-num
+                  and buf_utd-marking-lines.doc-id = buf_utd.doc-id no-error.
+            v-empty = not available(buf_utd-marking-lines).
+        end.
+    end.
+
+       if v-empty then do:
+           message "В документе нет строк, поэтому он удаляется." view-as alert-box.
+           if p-mode = {&add-def} and available(buf_utd) then 
+              do:
+                 delete buf_utd NO-ERROR. 
+              end.
+          return.
+        end.
+
       if p-mode <> {&lookup} and type_mark = 1 then 
       do:                   
          run save_mol. 
@@ -5483,6 +5513,7 @@ PROCEDURE save_mark :
    define variable v-gds-code   as integer   no-undo.
    define variable vFlag        as logical   no-undo.
    define variable v-gds-fl-wt  as logical   no-undo.
+   define variable v-ok         as logical   no-undo .
    
    b_cleaggds:sensitive in frame {&frame-name} = no.
    b_cleaggds:visible   in frame {&frame-name} = no.
@@ -5492,20 +5523,18 @@ PROCEDURE save_mark :
    f-text:screen-value in frame {&frame-name} = "" .
    v-GTIN = "" .
    m-gds-code = ? .
-   ASSIGN 
-      v_list = 'Ё,Й,Ц,У,К,Е,Н,Г,Ш,Щ,З,Х,Ъ,Ф,Ы,В,А,П,Р,О,Л,Д,Ж,Э,Я,Ч,С,М,И,Т,Ь,Б,Ю':U .
-  
-   /*проверка на русские буквы*/
-   do ii = 1 to length (v-mark):
-      if LOOKUP( SUBSTRING( v-mark, ii, 1 ), v_list )  > 1 then
-      do:
-         message "Не корректно считана акцизная марка, перед считыванием переключите клавиатуру на английскую раскладку."
-            view-as alert-box.
-         v-mark:screen-value in frame {&frame-name} = "" .
-         v-mark = "" .    
-         return no-apply.  
-      end.
+   
+   run utl/markBadSymbol.p (input v-mark,
+                            output v-ok) .
+   if not v-ok
+   then do:
+      message "Марка считана некорректно, присутствуют недопустимые символы, необходимо проверить настройки сканера или переключить раскладку."
+          view-as alert-box.
+      v-mark:screen-value in frame {&frame-name} = "" .
+      v-mark = "" . 
+      return no-apply .   
    end.
+   
    mMRCCode  = no.
    v-marking = GetCodeIdent(v-mark) .
    
@@ -6692,7 +6721,7 @@ PROCEDURE save_bar-code :
    do ii = 1 to length (v-Mark):
       if LOOKUP( SUBSTRING( v-Mark, ii, 1 ), v_list )  > 1 then
       do:
-         message "Не корректно считан штрих-код, перед считыванием переключите клавиатуру на английскую раскладку."
+         message "Штрих-код считан некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку."
             view-as alert-box.
          v-Mark:screen-value = "" .
          v-Mark = "" .    
@@ -7590,6 +7619,4 @@ END FUNCTION.
 
 /* _UIB-CODE-BLOCK-END */
 &ANALYZE-RESUME
-
-
 

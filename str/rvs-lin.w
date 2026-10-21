@@ -1725,93 +1725,96 @@ define variable VolumetricExpansion as decimal no-undo .
 /*                                                                                                                             */
 /*    CalibTable = CalibTable + ";" + fill({&space-char},(2048 - length(CalibTable))).                                         */
     
-    if tt-rvs-line.state-level-water > 0
-    then do :
-      find last water1_pl-level no-lock where water1_pl-level.pl-code  = tt-rvs-line.pl-code
-                                          and water1_pl-level.obj-code = tt-rvs-line.obj-code
-                                          and water1_pl-level.obj-type = tt-rvs-line.obj-type
-                                          and water1_pl-level.pl-level <= tt-rvs-line.state-level-water
-                                          no-error .
-      if available water1_pl-level 
-      and water1_pl-level.pl-level <> tt-rvs-line.state-level-water
-      then do :
-        find first water2_pl-level no-lock where water2_pl-level.pl-code  = tt-rvs-line.pl-code
-                                            and water2_pl-level.obj-code = tt-rvs-line.obj-code
-                                            and water2_pl-level.obj-type = tt-rvs-line.obj-type
-                                            and water2_pl-level.pl-level >= tt-rvs-line.state-level-water
-                                            no-error .
-      end .
-    end .  
-    find last total1_pl-level no-lock where total1_pl-level.pl-code  = tt-rvs-line.pl-code
-                                        and total1_pl-level.obj-code = tt-rvs-line.obj-code
-                                        and total1_pl-level.obj-type = tt-rvs-line.obj-type
-                                        and total1_pl-level.pl-level <= tt-rvs-line.state-level-total
-                                        no-error . 
-    if not available total1_pl-level
-    then do :
-      find first bf_goods no-lock where bf_goods.gds-code = tt-rvs-line.gds-code no-error .
-      find first bf_place no-lock where bf_place.pl-code = tt-rvs-line.pl-code no-error .
-      message 
-        substitute( 'Для резервуара &1 (&2 &3) не заполнена градуировочная таблица. Запуск ПОкМИ невозможен.'
-                   ,(if available bf_place then bf_place.loc1 else "?")
-                   ,(if available bf_goods then string(bf_goods.gds-code) else "?")
-                   ,(if available bf_goods then bf_goods.gds-name else "?") )
-      view-as alert-box .
-      undo _trpomi, return .
-    end .
-    DeltaOtn_K = ? .                                    
-    for first buf_pl-level-attr no-lock where buf_pl-level-attr.pl-code  = total1_pl-level.pl-code
-                                          and buf_pl-level-attr.obj-code = total1_pl-level.obj-code
-                                          and buf_pl-level-attr.obj-type = total1_pl-level.obj-type
-                                          and buf_pl-level-attr.pl-level = total1_pl-level.pl-level
-                                          and buf_pl-level-attr.attr-code = "tarir-delta"
-                                          :      
-      DeltaOtn_K = decimal(buf_pl-level-attr.attr-value) . 
-    end .   
-    if DeltaOtn_K = ? then DeltaOtn_K = 0.25 .                              
-    find first total2_pl-level no-lock where total2_pl-level.pl-code  = tt-rvs-line.pl-code
-                                        and total2_pl-level.obj-code = tt-rvs-line.obj-code
-                                        and total2_pl-level.obj-type = tt-rvs-line.obj-type
-                                        and total2_pl-level.pl-level > tt-rvs-line.state-level-total
-                                        no-error .   
-    if not available total2_pl-level
-    then do :
-      find first bf_goods no-lock where bf_goods.gds-code = tt-rvs-line.gds-code no-error .
-      find first bf_place no-lock where bf_place.pl-code = tt-rvs-line.pl-code no-error .
-      message 
-        substitute( 'Для резервуара &1 (&2 &3) не заполнена градуировочная таблица. Запуск ПОкМИ невозможен.'
-                   ,(if available bf_place then bf_place.loc1 else "?")
-                   ,(if available bf_goods then string(bf_goods.gds-code) else "?")
-                   ,(if available bf_goods then bf_goods.gds-name else "?") )
-      view-as alert-box .
-      undo _trpomi, return .
-    end .                                    
-    if available water1_pl-level
-    then do :
-      CalibTable = Substitute("&1=&2", water1_pl-level.pl-level, (water1_pl-level.pl-qnty / 1000)) + {&new-line} .
-    end . 
-    if available water2_pl-level
-    then do :
-      CalibTable = CalibTable + Substitute("&1=&2", water2_pl-level.pl-level, (water2_pl-level.pl-qnty / 1000)) + {&new-line} .
-    end .  
-    CalibTable = CalibTable + Substitute("&1=&2", total1_pl-level.pl-level, (total1_pl-level.pl-qnty / 1000)) + {&new-line} . 
-    CalibTable = CalibTable + Substitute("&1=&2", total2_pl-level.pl-level, (total2_pl-level.pl-qnty / 1000)) .
-    
     if t-tank-cleaning
     then do :
       CalibTable = "0=0" + {&new-line} + "1=0" .
     end .
+    else do :
+      if tt-rvs-line.state-level-water > 0
+      then do :
+        find last water1_pl-level no-lock where water1_pl-level.pl-code  = tt-rvs-line.pl-code
+                                            and water1_pl-level.obj-code = tt-rvs-line.obj-code
+                                            and water1_pl-level.obj-type = tt-rvs-line.obj-type
+                                            and water1_pl-level.pl-level <= tt-rvs-line.state-level-water
+                                            no-error .
+        if available water1_pl-level 
+        and water1_pl-level.pl-level <> tt-rvs-line.state-level-water
+        then do :
+          find first water2_pl-level no-lock where water2_pl-level.pl-code  = tt-rvs-line.pl-code
+                                              and water2_pl-level.obj-code = tt-rvs-line.obj-code
+                                              and water2_pl-level.obj-type = tt-rvs-line.obj-type
+                                              and water2_pl-level.pl-level >= tt-rvs-line.state-level-water
+                                              no-error .
+        end .
+      end .  
+      find last total1_pl-level no-lock where total1_pl-level.pl-code  = tt-rvs-line.pl-code
+                                          and total1_pl-level.obj-code = tt-rvs-line.obj-code
+                                          and total1_pl-level.obj-type = tt-rvs-line.obj-type
+                                          and total1_pl-level.pl-level <= tt-rvs-line.state-level-total
+                                          no-error . 
+      if not available total1_pl-level
+      then do :
+        find first bf_goods no-lock where bf_goods.gds-code = tt-rvs-line.gds-code no-error .
+        find first bf_place no-lock where bf_place.pl-code = tt-rvs-line.pl-code no-error .
+        message 
+          substitute( 'Для резервуара &1 (&2 &3) не заполнена градуировочная таблица. Запуск ПОкМИ невозможен.'
+                     ,(if available bf_place then bf_place.loc1 else "?")
+                     ,(if available bf_goods then string(bf_goods.gds-code) else "?")
+                     ,(if available bf_goods then bf_goods.gds-name else "?") )
+        view-as alert-box .
+        undo _trpomi, return .
+      end .
+      DeltaOtn_K = ? .                                    
+      for first buf_pl-level-attr no-lock where buf_pl-level-attr.pl-code  = total1_pl-level.pl-code
+                                            and buf_pl-level-attr.obj-code = total1_pl-level.obj-code
+                                            and buf_pl-level-attr.obj-type = total1_pl-level.obj-type
+                                            and buf_pl-level-attr.pl-level = total1_pl-level.pl-level
+                                            and buf_pl-level-attr.attr-code = "tarir-delta"
+                                            :      
+        DeltaOtn_K = decimal(buf_pl-level-attr.attr-value) . 
+      end .   
+      if DeltaOtn_K = ? then DeltaOtn_K = 0.25 .                              
+      find first total2_pl-level no-lock where total2_pl-level.pl-code  = tt-rvs-line.pl-code
+                                          and total2_pl-level.obj-code = tt-rvs-line.obj-code
+                                          and total2_pl-level.obj-type = tt-rvs-line.obj-type
+                                          and total2_pl-level.pl-level > tt-rvs-line.state-level-total
+                                          no-error .   
+      if not available total2_pl-level
+      then do :
+        find first bf_goods no-lock where bf_goods.gds-code = tt-rvs-line.gds-code no-error .
+        find first bf_place no-lock where bf_place.pl-code = tt-rvs-line.pl-code no-error .
+        message 
+          substitute( 'Для резервуара &1 (&2 &3) не заполнена градуировочная таблица. Запуск ПОкМИ невозможен.'
+                     ,(if available bf_place then bf_place.loc1 else "?")
+                     ,(if available bf_goods then string(bf_goods.gds-code) else "?")
+                     ,(if available bf_goods then bf_goods.gds-name else "?") )
+        view-as alert-box .
+        undo _trpomi, return .
+      end .                                    
+      if available water1_pl-level
+      then do :
+        CalibTable = Substitute("&1=&2", water1_pl-level.pl-level, (water1_pl-level.pl-qnty / 1000)) + {&new-line} .
+      end . 
+      if available water2_pl-level
+      then do :
+        CalibTable = CalibTable + Substitute("&1=&2", water2_pl-level.pl-level, (water2_pl-level.pl-qnty / 1000)) + {&new-line} .
+      end .  
+      CalibTable = CalibTable + Substitute("&1=&2", total1_pl-level.pl-level, (total1_pl-level.pl-qnty / 1000)) + {&new-line} . 
+      CalibTable = CalibTable + Substitute("&1=&2", total2_pl-level.pl-level, (total2_pl-level.pl-qnty / 1000)) .
+    end .
     
-    CalibBelt = getCalibrationBelt(
-        tt-rvs-line.obj-type, 
-        tt-rvs-line.obj-code,
-        tt-rvs-line.pl-code,
-        tt-rvs-line.state-level-total,
-        if tt-rvs-line.state-level-water <> ? then tt-rvs-line.state-level-water else 0
-    ).
     if t-tank-cleaning
     then do :
       assign CalibBelt = "" .
+    end .
+    else do :
+      CalibBelt = getCalibrationBelt(
+          tt-rvs-line.obj-type, 
+          tt-rvs-line.obj-code,
+          tt-rvs-line.pl-code,
+          tt-rvs-line.state-level-total,
+          if tt-rvs-line.state-level-water <> ? then tt-rvs-line.state-level-water else 0
+      ).
     end .
 
     /*..........................................*/
@@ -4489,6 +4492,7 @@ DO:
   if input frame {&frame-name} {&self-name} <> {&self-name} then do:
     assign v-hand-input-lvl = true .
     empty temp-table tt-temps .
+    empty temp-table tt-temps-tab .
     empty temp-table tt-dens .
     empty temp-table tt-dens-temp .
     
@@ -6203,7 +6207,10 @@ if vartarirvalue = "yes" then do:
       and bf_pl-level.pl-level = varlevel-sm
     no-error.
   if not available bf_pl-level then do:
-    message "Вычисляем объем резервуаров через градуировочные таблицы. Для резервуара " buf_place.loc1 " не задан объем для уровня " varlevel-sm view-as alert-box error.
+    if varlevel-sm >= 1
+    then do :
+      message "Вычисляем объем резервуаров через градуировочные таблицы. Для резервуара " buf_place.loc1 " не задан объем для уровня " varlevel-sm view-as alert-box error.
+    end .
     return no-apply.
   end.
   else do:

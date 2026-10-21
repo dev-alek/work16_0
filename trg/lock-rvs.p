@@ -79,16 +79,39 @@ on endkey undo main-block, return error substitute( "&1. endkey", vss-workfile )
             on error undo main-block, return error substitute( "&1. &2&3&4", vss-workfile, return-value, {&new-line}, error-status :get-message ( error-status :num-messages ) )
             :
             if num-entries(ub.rvs-doc.rvs-code, "-") = 3 /* Посекционные сверки (для коммисионного приёма) */
-            and (p-action begins "assign-rvs-on=" or p-action begins "check-rvs-on=")
+            and p-action begins "assign-rvs-on="
             then do :
-              if p-action begins "assign-rvs-on="
-              then do :
-                for first ub.pl-gds no-lock where ub.pl-gds.obj-type = ub.rvs-line.obj-type
-                                              and ub.pl-gds.obj-code = ub.rvs-line.obj-code
-                                              and ub.pl-gds.pl-code  = ub.rvs-line.pl-code
-                                              and ub.pl-gds.gds-code = ub.rvs-line.gds-code
-                                              and ub.pl-gds.rvs-on  <> logical(entry(2, p-action, "="))
-                :
+              if logical(entry(2, p-action, "=")) /* Блокируем */
+              then do :  
+                find first ub.doc-attr no-lock where ub.doc-attr.doc-code = ub.rvs-doc.out-code
+                                                 and ub.doc-attr.attr-code = "place-locked=" + string(ub.rvs-line.pl-code)
+                                                 no-error .
+                if not available ub.doc-attr
+                then do :
+                  run trg/lockplgd.p
+                      ( input ub.rvs-line.obj-type    /* p-obj-type          */
+                      , input ub.rvs-line.obj-code    /* p-obj-code          */
+                      , input ub.rvs-line.pl-code     /* p-pl-code           */
+                      , input ub.rvs-line.gds-code    /* p-gds-code          */
+                      , input p-action                /* p-action            */
+                      , input p-no-check-rvs-code     /* p-no-check-rvs-code */
+                      , input p-is-berate             /* выводить сообщения  */
+                      ) .
+              
+                  create ub.doc-attr .
+                  assign
+                    ub.doc-attr.doc-code = ub.rvs-doc.out-code
+                    ub.doc-attr.attr-code = "place-locked=" + string(ub.rvs-line.pl-code)
+                    ub.doc-attr.attr-value = "yes"
+                  .
+                end .
+              end.
+              else do : /* Разблокируем */
+                find first ub.doc-attr no-lock where ub.doc-attr.doc-code = ub.rvs-doc.out-code
+                                                 and ub.doc-attr.attr-code = "place-locked=" + string(ub.rvs-line.pl-code)
+                                                 no-error .
+                if available ub.doc-attr
+                then do :
                   if p-no-check-rvs-code = ? then p-no-check-rvs-code = "" .
                   p-no-check-rvs-code = p-no-check-rvs-code + "," + ub.rvs-doc.rvs-code .
                   p-no-check-rvs-code = trim(p-no-check-rvs-code, ",") .
@@ -101,25 +124,11 @@ on endkey undo main-block, return error substitute( "&1. endkey", vss-workfile )
                       , input p-no-check-rvs-code     /* p-no-check-rvs-code */
                       , input p-is-berate             /* выводить сообщения  */
                       ) .
-                end .
-              end .
-              if p-action begins "check-rvs-on="
-              then do :
-                for first ub.pl-gds no-lock where ub.pl-gds.obj-type = ub.rvs-line.obj-type
-                                              and ub.pl-gds.obj-code = ub.rvs-line.obj-code
-                                              and ub.pl-gds.pl-code  = ub.rvs-line.pl-code
-                                              and ub.pl-gds.gds-code = ub.rvs-line.gds-code
-                                              and ub.pl-gds.rvs-on   = logical(entry(2, p-action, "="))
-                :
-                  run trg/lockplgd.p
-                      ( input ub.rvs-line.obj-type    /* p-obj-type          */
-                      , input ub.rvs-line.obj-code    /* p-obj-code          */
-                      , input ub.rvs-line.pl-code     /* p-pl-code           */
-                      , input ub.rvs-line.gds-code    /* p-gds-code          */
-                      , input p-action                /* p-action            */
-                      , input p-no-check-rvs-code     /* p-no-check-rvs-code */
-                      , input p-is-berate             /* выводить сообщения  */
-                      ) .
+                  find current ub.doc-attr exclusive-lock no-error .
+                  if available ub.doc-attr
+                  then do :
+                    delete ub.doc-attr .
+                  end .
                 end .
               end .
             end .
