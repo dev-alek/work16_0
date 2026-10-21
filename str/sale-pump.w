@@ -1974,8 +1974,9 @@ DO ON ERROR   UNDO MAIN-BLOCK, LEAVE MAIN-BLOCK
         "              на кнопку ПРИЕМ ЧЕКОВ!"
         view-as alert-box WARNING.
     END.
-    if can-do( {&update}, p-mode ) AND auto-mail and i-pump-check then do:
-      run str/diallog.w (
+    if can-do( {&update}, p-mode ) AND auto-mail then do:
+      if i-pump-check then do:
+         run str/diallog.w (
                     input parparentproc
                   , input this-procedure
                   , input 'str/get-chkf.p':U
@@ -1983,7 +1984,8 @@ DO ON ERROR   UNDO MAIN-BLOCK, LEAVE MAIN-BLOCK
                   , input yes /*p-auto-go*/
                   , input '':U
                   , input 'Прием чеков с касс') no-error .
-      if error-status:error then return error.
+         if error-status:error then return error.
+      end.
       p-doc-rec = recid (ink-doc).
       DO TRANSACTION on ERROR undo, leave
                             on STOP undo, leave:
