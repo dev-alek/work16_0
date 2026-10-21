@@ -5483,6 +5483,7 @@ PROCEDURE save_mark :
    define variable v-gds-code   as integer   no-undo.
    define variable vFlag        as logical   no-undo.
    define variable v-gds-fl-wt  as logical   no-undo.
+   define variable v-ok         as logical   no-undo .
    
    b_cleaggds:sensitive in frame {&frame-name} = no.
    b_cleaggds:visible   in frame {&frame-name} = no.
@@ -5492,20 +5493,18 @@ PROCEDURE save_mark :
    f-text:screen-value in frame {&frame-name} = "" .
    v-GTIN = "" .
    m-gds-code = ? .
-   ASSIGN 
-      v_list = 'Ё,Й,Ц,У,К,Е,Н,Г,Ш,Щ,З,Х,Ъ,Ф,Ы,В,А,П,Р,О,Л,Д,Ж,Э,Я,Ч,С,М,И,Т,Ь,Б,Ю':U .
-  
-   /*проверка на русские буквы*/
-   do ii = 1 to length (v-mark):
-      if LOOKUP( SUBSTRING( v-mark, ii, 1 ), v_list )  > 1 then
-      do:
-         message "Марка считана некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку."
-            view-as alert-box.
-         v-mark:screen-value in frame {&frame-name} = "" .
-         v-mark = "" .    
-         return no-apply.  
-      end.
+   
+   run utl/markBadSymbol.p (input v-mark,
+                            output v-ok) .
+   if not v-ok
+   then do:
+      message "Марка считана некорректно, присутствуют недопустимые символы, необходимо проверить настройки сканера или переключить раскладку."
+          view-as alert-box.
+      v-mark:screen-value in frame {&frame-name} = "" .
+      v-mark = "" . 
+      return no-apply .   
    end.
+   
    mMRCCode  = no.
    v-marking = GetCodeIdent(v-mark) .
    
@@ -7590,6 +7589,4 @@ END FUNCTION.
 
 /* _UIB-CODE-BLOCK-END */
 &ANALYZE-RESUME
-
-
 

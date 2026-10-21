@@ -358,7 +358,6 @@ DEFINE FRAME Dialog-Frame
          TITLE "Документ сбора марок"
          DEFAULT-BUTTON b-exit CANCEL-BUTTON b-cancel.
 
-
 /* *********************** Procedure Settings ************************ */
 
 &ANALYZE-SUSPEND _PROCEDURE-SETTINGS
@@ -1757,10 +1756,11 @@ end.
 
 &ANALYZE-SUSPEND _UIB-CODE-BLOCK _PROCEDURE save_update Dialog-Frame 
 PROCEDURE save_update :
-define variable v-error      as logical   no-undo init no.
+  define variable v-error      as logical   no-undo init no.
   define variable l-error      as logical   no-undo init no.
   define variable v-error-lang as logical   no-undo init no.
   define variable v_list    as character no-undo .
+  define variable v-ok        as logical   no-undo .
           
   define variable ii           as integer   no-undo .
   define variable chg-qnty     as integer   no-undo .
@@ -1779,18 +1779,15 @@ define variable v-error      as logical   no-undo init no.
     if v-mark = ""
       then return.
       
-    assign v_list = 'Ё,Й,Ц,У,К,Е,Н,Г,Ш,Щ,З,Х,Ъ,Ф,Ы,В,А,П,Р,О,Л,Д,Ж,Э,Я,Ч,С,М,И,Т,Ь,Б,Ю':U .
-    
-    /*проверка на русские буквы*/
-    do ii = 1 to length (v-mark):
-      if lookup(substring(v-mark, ii, 1), v_list) > 1
-      then do:
-        message "Марка считана некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку."
-        view-as alert-box.
-        v-mark:screen-value in frame {&frame-name} = "" .
-        v-mark = "" .
-        return .  
-      end.
+    run utl/markBadSymbol.p (input v-mark,
+                             output v-ok) .
+    if not v-ok
+    then do:
+      message "Марка считана некорректно, присутствуют недопустимые символы, необходимо проверить настройки сканера или переключить раскладку."
+          view-as alert-box.
+      v-mark:screen-value in frame {&frame-name} = "".
+      v-mark = "" . 
+      return .   
     end.
     
     run CrCheckMark.

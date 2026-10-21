@@ -424,7 +424,6 @@ DEFINE FRAME d-mark
          SIDE-LABELS NO-UNDERLINE THREE-D  SCROLLABLE 
          TITLE "Движение марки":L.
 
-
 /* *********************** Procedure Settings ************************ */
 
 &ANALYZE-SUSPEND _PROCEDURE-SETTINGS
@@ -654,22 +653,20 @@ ON return OF v-mark IN FRAME d-mark /* Марка */
 DO:
     define variable v_list as character no-undo .
     define variable ii     as integer   no-undo.
+    define variable v-ok        as logical   no-undo .
+    
     assign 
       v-mark = v-mark:screen-value .
 
-    ASSIGN 
-      v_list = 'Ё,Й,Ц,У,К,Е,Н,Г,Ш,Щ,З,Х,Ъ,Ф,Ы,В,А,П,Р,О,Л,Д,Ж,Э,Я,Ч,С,М,И,Т,Ь,Б,Ю':U .
-  
-    /*проверка на русские буквы*/
-    do ii = 1 to length (v-mark):
-      if LOOKUP( SUBSTRING( v-mark, ii, 1 ), v_list )  > 1 then
-      do:
-        message "Марка считана некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку."
+    run utl/markBadSymbol.p (input v-mark,
+                             output v-ok) .
+    if not v-ok
+    then do:
+      message "Марка считана некорректно, присутствуют недопустимые символы, необходимо проверить настройки сканера или переключить раскладку."
           view-as alert-box.
-        v-mark:screen-value = "" .
-        v-mark = "" . 
-        return .  
-      end.
+      v-mark:screen-value = "" .
+      v-mark = "" . 
+      return .   
     end.
   
     /*Проверка марки*/

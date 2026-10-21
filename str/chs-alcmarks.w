@@ -176,7 +176,6 @@ DEFINE FRAME Dialog-Frame
   TITLE "Сканирование марок"
   DEFAULT-BUTTON b-exit.
 
-
 /* *********************** Procedure Settings ************************ */
 
 &ANALYZE-SUSPEND _PROCEDURE-SETTINGS
@@ -797,15 +796,12 @@ PROCEDURE save_update :
 /*        return error .                                                                   */
 /*     end.                                                                                */
 
-    assign v_list = 'Ё,Й,Ц,У,К,Е,Н,Г,Ш,Щ,З,Х,Ъ,Ф,Ы,В,А,П,Р,О,Л,Д,Ж,Э,Я,Ч,С,М,И,Т,Ь,Б,Ю':U .
-    
-    /*проверка на русские буквы*/
-    do ii = 1 to length (v-mark):
-      if lookup(substring(v-mark, ii, 1), v_list) > 1
-      then do:
-        run dispmessage ("Марка считана некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку.") .
-        return .  
-      end.
+    run utl/markBadSymbol.p (input v-mark,
+                             output v-ok) .
+    if not v-ok
+    then do:
+      run dispmessage ("Марка считана некорректно, присутствуют недопустимые символы, необходимо проверить настройки сканера или переключить раскладку клавиатуры.") .
+      return .  
     end.
     
     vcodident = GetCodeIdent(v-mark).
