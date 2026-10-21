@@ -74,7 +74,7 @@ define variable add-region as character no-undo .
 
 define temp-table ttLoad 
   field fName as character label "Параметр" format "X(50)"
-  field fValue as character label "Значение" format "X(420)"
+  field fValue as character label "Значение" format "X(70)"
 .
 
 /* _UIB-CODE-BLOCK-END */
@@ -638,14 +638,20 @@ DO:
     message "Нет параметров для выгрузки." view-as alert-box.
     return no-apply.
   end.
+
   vSelectRow = br-values:select-row(1).
   do while vSelectRow:
-    if br-values:get-browse-column(1):screen-value <> "" then 
+    v-value = get-thbjattr-l-and-v(BUFFER X_thbj-attr_v, OUTPUT v-2value ).
+/*    if br-values:get-browse-column(1):screen-value <> "" then */
+    if v-value <> "" then
     do:
+/*      message v-value "   " v-2value  view-as alert-box. */ 
       create ttLoad.
       assign
-        ttLoad.fName  = br-values:get-browse-column(1):screen-value
-        ttLoad.fValue = br-values:get-browse-column(2):screen-value
+        ttLoad.fName  = v-value  
+        ttLoad.fValue = replace(replace(replace(v-2value, " ,", ","), ", ", ","), ",", ", ")
+/*        ttLoad.fName  = br-values:get-browse-column(1):screen-value  */
+/*        ttLoad.fValue = replace(br-values:get-browse-column(2):screen-value,","," ") */
       .
     end.
     vSelectRow = br-values:select-next-row().
