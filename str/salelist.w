@@ -184,6 +184,11 @@ DEFINE MENU MENU-B-add
 DEFINE MENU MENU-B-export
        MENU-ITEM m_gen-3        LABEL "Проводки (внеш.)".
 
+DEFINE MENU Pop_menu_sale_edit 
+   MENU-ITEM m_sale_edit        LABEL "Изменить с подкачкой чеков с кассы"
+   MENU-ITEM m_sale_pump_edit   LABEL "Изменить без подкачкой чеков с кассы".
+
+
 
 /* Definitions of the field level widgets                               */
 DEFINE BUTTON B-add
@@ -402,6 +407,10 @@ ASSIGN
 
 ASSIGN
        B-print:POPUP-MENU IN FRAME Dialog-Frame       = MENU m-print:HANDLE.
+ASSIGN 
+       B-chg:POPUP-MENU IN FRAME Dialog-Frame         = MENU Pop_menu_sale_edit:HANDLE.
+ASSIGN 
+       B-chg:MENU-MOUSE = 3.
 
 /* SETTINGS FOR FILL-IN mark-num IN FRAME Dialog-Frame
    ALIGN-L                                                              */
@@ -487,6 +496,7 @@ END.
 &Scoped-define SELF-NAME B-chg
 &ANALYZE-SUSPEND _UIB-CODE-BLOCK _CONTROL B-chg Dialog-Frame
 ON CHOOSE OF B-chg IN FRAME Dialog-Frame /* Измен. */
+or CHOOSE OF MENU-ITEM m_sale_edit
 DO:
   define variable v-inkas-code as character no-undo .
   IF NOT AVAILABLE ink-doc THEN RETURN NO-APPLY.
@@ -509,12 +519,43 @@ DO:
   end.
 RUn openbr IN THIS-PROCEDURE ( INPUT yes, INPUT no, INPUT '':U).
 reposition br-docs to recid v-doc-rec no-error.
-APPLY "VALUE-CHANGED" to BR-docs.
+APPLY "VALUE-CHANGED" to BR-docs IN FRAME Dialog-Frame.
 END.
 
 /* _UIB-CODE-BLOCK-END */
 &ANALYZE-RESUME
 
+&Scoped-define SELF-NAME B-chg
+&ANALYZE-SUSPEND _UIB-CODE-BLOCK _CONTROL B-chg Dialog-Frame
+ON CHOOSE OF MENU-ITEM m_sale_pump_edit
+DO:
+  define variable v-inkas-code as character no-undo .
+  IF NOT AVAILABLE ink-doc THEN RETURN NO-APPLY.
+  assign
+  v-doc-rec = recid(ink-doc).
+  v-inkas-code = ink-doc.inkas-code.
+  run str/cre-sale-pump.p ( INPUT parparentproc
+                           ,INPUT parobj-type
+                           ,INPUT parobj-code
+                           ,INPUT {&update}
+                           ,input '':U /*p-silent*/
+                           ,input '':U /*p-shift-date*/
+                           , false
+                           ,INPUT-output v-inkas-code
+                           ,INPUT '':U) NO-ERROR.
+  IF ERROR-STATUS:ERROR THEN do:
+    message
+    substitute("Ошибка при редактировании продажи:&1&2 &3", {&new-line}, error-status:get-message(1) , return-value )
+    view-as alert-box ERROR .
+    return no-apply.
+  end.
+RUn openbr IN THIS-PROCEDURE ( INPUT yes, INPUT no, INPUT '':U).
+reposition br-docs to recid v-doc-rec no-error.
+APPLY "VALUE-CHANGED" to BR-docs IN FRAME Dialog-Frame.
+END.
+
+/* _UIB-CODE-BLOCK-END */
+&ANALYZE-RESUME
 
 &Scoped-define SELF-NAME B-chk
 &ANALYZE-SUSPEND _UIB-CODE-BLOCK _CONTROL B-chk Dialog-Frame
