@@ -1235,6 +1235,36 @@ ON choose OF b-exit IN FRAME d-utd /* Выход  */
 ON choose OF b-save IN FRAME d-utd /* Ввод  */
    DO:
       define variable v-ok as logical no-undo .
+      define variable v-empty as logical no-undo .
+    if p-mode <> {&lookup} and available(buf_utd) then
+    do:
+        if c-type = objSrv:Env:Utd:EDocType:AKT:KeyIntDB then
+        do:
+            /* акт пустой */
+            find first buf_utd-lines no-lock
+                where buf_utd-lines.db-num = buf_utd.db-num
+                  and buf_utd-lines.doc-id = buf_utd.doc-id no-error.
+            v-empty = not available(buf_utd-lines).
+        end.
+        else if c-type = objSrv:Env:Utd:EDocType:Introduce:KeyIntDB then
+        do:
+            /* нет марок */
+            find first buf_utd-marking-lines no-lock
+                where buf_utd-marking-lines.db-num = buf_utd.db-num
+                  and buf_utd-marking-lines.doc-id = buf_utd.doc-id no-error.
+            v-empty = not available(buf_utd-marking-lines).
+        end.
+    end.
+
+       if v-empty then do:
+           message "В документе нет строк, поэтому он удаляется." view-as alert-box.
+           if p-mode = {&add-def} and available(buf_utd) then 
+              do:
+                 delete buf_utd NO-ERROR. 
+              end.
+          return.
+        end.
+
       if p-mode <> {&lookup} and type_mark = 1 then 
       do:                   
          run save_mol. 
