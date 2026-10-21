@@ -862,14 +862,16 @@ ON choose OF b-del IN FRAME d-utd /* Удалить */
                 if X_utd.EDocType = objSrv:Env:Utd:EDocType:AKT:KeyIntDB or X_utd.EDocType = objSrv:Env:Utd:EDocType:Introduce:KeyIntDB  
                     then 
                 do:
-                    if X_utd.sts = ObjSrv:Env:Utd:Sts:TH:NewStatus:KeyIntDB then 
+                    /* if X_utd.sts = ObjSrv:Env:Utd:Sts:TH:NewStatus:KeyIntDB then  */
+                    if X_utd.sts = ObjSrv:Env:Utd:Sts:TH:NewStatus:KeyIntDB or X_utd.sts = 0 then 
                     do:
                         if not undelete then
                         message "Удалить документ " + X_utd.DocumentNumber + "?"
                             view-as alert-box question buttons yes-no update undelete.
                         if undelete then 
                         do:
-                            find first bf_utd exclusive-lock where bf_utd.db-num = X_utd.db-num and bf_utd.doc-id = int(entry(vCount, v-rid-list)) no-error .
+                            /* find first bf_utd exclusive-lock where bf_utd.db-num = X_utd.db-num and bf_utd.doc-id = int(entry(vCount, v-rid-list)) no-error . */
+                            find first bf_utd exclusive-lock where bf_utd.db-num = X_utd.db-num and bf_utd.doc-id = X_utd.doc-id no-error .
                             /*        for each bf_utd-marking-lines where bf_utd-marking-lines.db-num = X_utd.db-num and bf_utd-marking-lines.doc-id = X_utd.doc-id:*/
                             /*          for each bf_marking where bf_marking.mark = bf_utd-marking-lines.mark:                                                      */
                             /*            delete bf_marking .                                                                                                       */
