@@ -1785,7 +1785,7 @@ define variable v-error      as logical   no-undo init no.
     do ii = 1 to length (v-mark):
       if lookup(substring(v-mark, ii, 1), v_list) > 1
       then do:
-        message "Не корректно считана акцизная марка, перед считыванием переключите клавиатуру на английскую раскладку."
+        message "Марка считана некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку."
         view-as alert-box.
         v-mark:screen-value in frame {&frame-name} = "" .
         v-mark = "" .

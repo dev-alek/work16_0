@@ -742,6 +742,7 @@ PROCEDURE save_update :
   define variable l-error      as logical   no-undo init no.
   define variable v-error-lang as logical   no-undo init no.
   define variable v-ok         as logical   no-undo .
+  define variable v_list       as character no-undo .
           
   define variable ii           as integer   no-undo .
   define variable v-parts      as character no-undo .
@@ -778,14 +779,15 @@ PROCEDURE save_update :
   define variable v-mark-weight   as decimal no-undo .
   define variable v-isweighed     as logical no-undo .
    
-   if v-mark:screen-value in frame {&frame-name} = ""
-    then do:
-      v-mark:screen-value in frame {&frame-name} = v-scan-str.
-      v-scan-str = "". 
-    end.
+  if v-mark:screen-value in frame {&frame-name} = ""
+  then do:
+    v-mark:screen-value in frame {&frame-name} = v-scan-str.
+    v-scan-str = "". 
+  end.
 
   assign 
-    v-mark = v-mark:screen-value in frame {&frame-name} .
+    v-mark = v-mark:screen-value in frame {&frame-name}
+  .
 
   if v-mark <> "" then 
   do:
@@ -795,6 +797,17 @@ PROCEDURE save_update :
 /*        return error .                                                                   */
 /*     end.                                                                                */
 
+    assign v_list = 'Ё,Й,Ц,У,К,Е,Н,Г,Ш,Щ,З,Х,Ъ,Ф,Ы,В,А,П,Р,О,Л,Д,Ж,Э,Я,Ч,С,М,И,Т,Ь,Б,Ю':U .
+    
+    /*проверка на русские буквы*/
+    do ii = 1 to length (v-mark):
+      if lookup(substring(v-mark, ii, 1), v_list) > 1
+      then do:
+        run dispmessage ("Марка считана некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку.") .
+        return .  
+      end.
+    end.
+    
     vcodident = GetCodeIdent(v-mark).
     p-mark = vcodident .
       
@@ -1250,7 +1263,7 @@ PROCEDURE save_update :
 /*                                                                                                                                                                                                                            */
 /*      if v-error-lang then                                                                                                                                                                                                  */
 /*      do:                                                                                                                                                                                                                   */
-/*        run dispmessage ("Не корректно считана акцизная марка, перед считыванием переключите клавиатуру на английскую раскладку.").                                                                                         */
+/*        run dispmessage ("Марка считана некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку.").                                                                                         */
 /*      end.                                                                                                                                                                                                                  */
 /*      else                                                                                                                                                                                                                  */
 /*      do:                                                                                                                                                                                                                   */

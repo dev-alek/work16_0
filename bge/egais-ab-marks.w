@@ -482,7 +482,7 @@ DO:
             RUN ProcAlcCode IN THIS-PROCEDURE (input v-mark, output v-alc-code, output l-error, output v-error-lang) no-error.
             if v-error-lang then 
             do:
-                message "Не корректно считана акцизная марка, перед считыванием переключите клавиатуру на английскую раскладку."
+                message "Марка считана некорректно, присутствуют русскоязычные символы, необходимо проверить настройки сканера или переключить раскладку."
                     view-as alert-box.
                 put stream str-err unformatted
                     "Не корректно считана акцизная марка, акцизная марка содержит не допустимые символы или русские буквы."
