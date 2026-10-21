@@ -1,10 +1,10 @@
 /*
 
-$Revision: b51c2b536354, 3586, rls $
-$Author: ARostovtsev $
-$Date: 2023/12/28 12:56:36 $
-$Workfile: IResponse.cls $
-$Archive: ibs/th/skt/Commands/IResponse.cls $
+$Revision$
+$Author$
+$Date$
+$Workfile$
+$Archive$
 
 
 
@@ -20,6 +20,9 @@ using ibs.th.skt.Commands.ICommandStatus.
 block-level on error undo, throw.
 class ibs.th.skt.Commands.IResponse abstract: 
 
+
+   &scop CRLF chr(13) + chr(10)
+   &scop HdEnd chr(13) + chr(10) + chr(13) + chr(10)
    /*------------------------------------------------------------------------------
     Purpose:
     Notes:
@@ -133,10 +136,12 @@ class ibs.th.skt.Commands.IResponse abstract:
          if    file-information:file-name eq "" 
             or vtype eq ?
             or index( vtype, "F") = 0
-         then
-            file-information:file-name = "cmp/dontknow.jpg".
+         then do:
+            setNotFound404().
+            return.
+         end.
       end.
-      vRas = entry(2,file-information:file-name,".").
+      vRas = entry(num-entries(file-information:file-name,"."),file-information:file-name,".").
       case vRas:
          when "icon" then vConType = "image/vnd.microsoft.icon". 
          when "jpg"  then vConType = "image/jpeg".
@@ -166,6 +171,40 @@ class ibs.th.skt.Commands.IResponse abstract:
          vSaveFile = replace (vSaveFile,"/","_").
          saveFile = vSaveFile.
       end.
+   end.
+   
+   define public property HTTPOK as longchar 
+   get():
+      return  substitute("HTTP/1.1 200 OK&1Server: 4GL&1Content-Type: &3&5&6&1Content-Length: &4&2",
+                         chr(13) + chr(10),
+                         chr(13) + chr(10) + chr(13) + chr(10) , "&1","&2","&3","&4").
+   end.
+   
+   define public property httpHead as longchar init ?
+   
+   get():
+      if length (httpHead) > 0
+      then
+         return httpHead.
+      setOK200().
+      return httpHead.
+      
+   end.
+   set.
+   
+   
+   method void setBadRequest400():
+      httpHead = substitute("HTTP/1.0 400 Bad Request&1Server: 4GL&2",{&CRLF},{&HdEnd}).
+   end.
+   
+   method void setOK200():
+      httpHead = substitute (HTTPOK,Content-Type,
+                         string(ContentLength),
+                         if content-disposition ne "" then chr(13) + chr(10) + "content-disposition:" + content-disposition else "",
+                         if Content-MD5 ne "" then chr(13) + chr(10) + "Content-MD5: " + Content-MD5 else "").
+   end.
+   method void setNotFound404():
+      httpHead = substitute("HTTP/1.0 404 Not Found&1Server: 4GL&2",{&CRLF},{&HdEnd}).
    end.
 	/*------------------------------------------------------------------------------
 	 Purpose:
