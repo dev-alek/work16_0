@@ -891,7 +891,8 @@ assign
               ,input ub.place.pl-code
               ,output varvalue
               ,output v-ok      ) no-error.
-        if logical(varvalue)
+        if varvalue > ""
+        and logical(varvalue)
         then do :
           run placelib_get-attr  ( input {&place-is-main}
                 ,input ub.place.obj-code
@@ -899,7 +900,8 @@ assign
                 ,input ub.place.pl-code
                 ,output varvalue
                 ,output v-ok      ) no-error.
-          if logical(varvalue)
+          if varvalue > ""
+          and logical(varvalue)
           then do :
             create tt-place .
             assign tt-place.pl-code = ub.place.pl-code .
