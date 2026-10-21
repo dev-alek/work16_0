@@ -159,7 +159,6 @@ define variable line-rec as recid no-undo .
 
   parparentproc = this-procedure:handle .
   
-  
   v-unit-spl-code = p-GdsObj:unit-spl-code no-error.
   if v-unit-spl-code = ? or v-unit-spl-code = "" then v-unit-spl-code = p-GdsObj:unit-code .
   
@@ -331,7 +330,7 @@ end.
       undo, return error v-err-mess .
         end.     
     end.    
-  run ref/goods01.p (
+    run ref/goods01.p (
                     input parparentproc
                     , input v-gds-mode
                   , input no /*par-copymode */
@@ -410,7 +409,7 @@ end.
                                 , error-status:get-message(1)
                                 , replace(return-value,{&delim-par}," ") ).
       undo, return error v-err-mess .
-  end.
+   end. 
   find first ub.goods no-lock where ub.goods.gds-code = v-gds-code no-error.
   if available ub.goods then do:  
     run upd-gds-list in mImp2CdH ( buffer ub.goods).
@@ -537,11 +536,11 @@ end.
            par-recid-fbr    =  if available fbr-gds-obj then recid(fbr-gds-obj) else ?.   
               
            run ref/fgdsobj1.p (
-                            input-output par-recid-fbr
+                          input-output par-recid-fbr
                         , input (if available fbr-gds-obj
                                     then {&update}
                                     else {&add-def})
-                        , input no /*p-silent*/
+                        , input yes  /*g#auto   p-silent*/
                         , input v-nbc
                         , input buf-clients.obj-type 
                         , input buf-clients.obj-code
@@ -555,6 +554,15 @@ end.
                         , input if available fbr-gds-obj then fbr-gds-obj.is-season else no
                         , input if available fbr-gds-obj then fbr-gds-obj.is-semi-finished else no
                         ) no-error.
+
+                        if error-status:error then do:
+                            v-err-mess = substitute("Ошибка при установке атрибутов блюда для товара &1 на объекте &2&3: &4"
+                             , v-nbc
+                             , buf-clients.obj-type
+                             , buf-clients.obj-code
+                             , error-status:get-message(1) + " " + return-value).
+                             undo, return error v-err-mess.
+                        end.
                                                     
        end.                                
   end.   
