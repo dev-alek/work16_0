@@ -4489,6 +4489,7 @@ DO:
   if input frame {&frame-name} {&self-name} <> {&self-name} then do:
     assign v-hand-input-lvl = true .
     empty temp-table tt-temps .
+    empty temp-table tt-temps-tab .
     empty temp-table tt-dens .
     empty temp-table tt-dens-temp .
     
